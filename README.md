@@ -12,7 +12,7 @@ Out of the box, this project delivers two recipes for reading emails and for wri
 
 ```console
 agent$ ./gmail-readonly messages search 'is:unread' --max 3
-agent$ ./gmail-draft --to bob@example.com --subject Hi --body-file - <<'EOF'
+agent$ ./gmail-draft create --to bob@example.com --subject Hi --body-file - <<'EOF'
 Drafts only. You send it yourself from Gmail.
 EOF
 ```
@@ -20,7 +20,7 @@ EOF
 ## Features
 
 - **No secret on the agent's host.** The OAuth token and keyring stay with you. The
-  agent holds only ssh keys, and each key can run exactly one command you chose.
+  agent holds only ssh keys, and each key runs one fixed wrapper.
 
 - **Rules baked into the binary.** Command allow/deny lists and locked (enforced) flags are
   compiled in at build time so the agent can never override or forget them.
@@ -55,7 +55,7 @@ somewhere else.
 The concrete layers, from the agent inward to the token:
 
 1. **A fixed command.** The agent's keys run wrappers, only from the address you allow,
-   and those wrappers run one fixed gog command each.
+   and each wrapper fixes its gog command prefix. The draft wrapper also checks the action.
 2. **A baked profile.** Allowed commands, subcommands and locked flags are compiled into
    the binary, so the command line cannot widen or unset them.
 3. **No shell sees the agent's input.** The wrapper rebuilds the arguments from bytes and
@@ -73,7 +73,7 @@ The project ships two example recipes:
 | recipe           | runs                  | the agent can                                  |
 |------------------|-----------------------|------------------------------------------------|
 | `gmail-readonly` | read-only `gmail`     | search and read messages, download attachments |
-| `gmail-draft`    | `gmail drafts create` | create a new draft                             |
+| `gmail-draft`    | `gmail drafts` with `create`, `update`, or `delete` | create, edit, or permanently delete a draft |
 
 
 Each recipe comes with its own wrapper script and uses its own security profile. Those profiles
@@ -186,7 +186,9 @@ checks a simulation of the path, not the path:
 
 ```bash
 agent$ ./gmail-readonly messages search is:unread --max 1     # → JSON
-agent$ echo body | ./gmail-draft --dry-run --to a@b.com --subject t --body-file -   # → gmail.drafts.create plan, nothing created
+agent$ echo body | ./gmail-draft create --dry-run --to a@b.com --subject t --body-file -
+agent$ echo body | ./gmail-draft update DRAFT_ID --dry-run --subject t --body-file -
+agent$ ./gmail-draft delete DRAFT_ID --dry-run
 agent$ ./gmail-readonly drive ls                              # → unexpected argument drive
 ```
 

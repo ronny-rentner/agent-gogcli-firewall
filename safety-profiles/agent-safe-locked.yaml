@@ -52,7 +52,10 @@ gmail:
     get: true
     create: true
     update: true
-    delete: false
+    reply: false
+    reply-all: false
+    forward: false
+    delete: true
     send: false
   settings: false
   watch: false
@@ -88,6 +91,7 @@ calendar:
   out-of-office: false
   working-location: false
   create-calendar: true
+  update-calendar: false
 
 drive:
   ls: true
@@ -222,6 +226,7 @@ sheets:
   create: false
   copy: false
   add-tab: true
+  duplicate-tab: false
   rename-tab: true
   delete-tab: false
   chart:
@@ -246,6 +251,7 @@ slides:
   update-notes: false
   replace-slide: false
   insert-text: false
+  paragraph-style: false
   replace-text: false
 
 chat:
@@ -280,6 +286,9 @@ forms:
 appscript:
   get: true
   content: true
+  pull: false
+  deployments: false
+  versions: false
   run: false
   create: false
 

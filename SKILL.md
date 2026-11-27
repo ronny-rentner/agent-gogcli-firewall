@@ -11,8 +11,11 @@ already-authenticated mailbox, and the flags you pass are gogcli's `gmail` ones:
 
 - `./gmail-readonly <args>` to search, read, and download attachments. The command is
                             fixed to `gmail`, so you pass a subcommand and its flags.
-- `./gmail-draft <flags>` to create a draft. The command is fixed to `gmail drafts create`,
-                          so you pass only flags, never a subcommand.
+- `./gmail-draft create <flags>` to create a draft.
+- `./gmail-draft update DRAFT_ID <flags>` to update a draft. Pass the subject and body.
+- `./gmail-draft delete DRAFT_ID --force` to permanently delete a draft.
+
+Use `./gmail-readonly drafts list` to look up a draft ID.
 
 Already enforced flags in the commands above:
 - `--json`
@@ -84,7 +87,7 @@ Confirm recipient, subject and body with the user first. Give the body on stdin 
 `--body-file -`, or `--body-html-file -` for HTML:
 
 ```bash
-./gmail-draft --to 'a@b.com' --subject 'Invoice question' --body-file - <<'EOF'
+./gmail-draft create --to 'a@b.com' --subject 'Invoice question' --body-file - <<'EOF'
 Message body here — any 'quotes', $signs, and
 blank lines pass through untouched.
 EOF
@@ -94,7 +97,7 @@ EOF
 
 ```bash
 ./gmail-readonly thread get THREAD_ID
-./gmail-draft --reply-to-message-id MESSAGE_ID --reply-all --quote --body-file - <<'EOF'
+./gmail-draft create --reply-to-message-id MESSAGE_ID --reply-all --quote --body-file - <<'EOF'
 Thanks, that works for me.
 EOF
 ```
