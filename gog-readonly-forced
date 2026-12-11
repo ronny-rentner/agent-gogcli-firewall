@@ -30,14 +30,18 @@ if [[ -n "${SSH_ORIGINAL_COMMAND:-}" ]]; then
   set -- "${args[@]}"
 fi
 
-# bwrap read-only-binds the whole filesystem; only data/keyring and two tmpfs
-# mounts (config/gmail-attachments, /tmp) are writable, so a prompt-injected
-# --out cannot escape them. The attachments tmpfs is discarded on exit, so
-# --inline downloads never persist on the host.
+sync_dir="$BASE/files-to-sync-with-the-agent"
+mkdir -p -m 700 -- "$sync_dir"
+
+# bwrap read-only-binds the whole filesystem. Only data/keyring and the sync
+# directory are writable on the host, so a prompt-injected --out cannot write
+# to other host directories. Relative --out filenames are saved in the sync
+# directory. The /tmp tmpfs is discarded on exit.
 exec bwrap \
   --ro-bind / / \
   --bind "$BASE/data/keyring" "$BASE/data/keyring" \
-  --tmpfs "$BASE/config/gmail-attachments" \
+  --bind "$sync_dir" "$sync_dir" \
+  --chdir "$sync_dir" \
   --tmpfs /tmp \
   --proc /proc \
   --dev /dev \

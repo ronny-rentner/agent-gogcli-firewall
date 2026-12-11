@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# SETUP
+
+# 1. Choose the commands you want to use from those you configured in ssh-entry-forced.
+#    For each one, copy or rename this file to match the command name.
+# 2. Then change the 2 parameters below to your values
+
+# Your main user account that holds the gogcli oauth credentials
+SSH_TARGET_HOST=myuser@localhost
+
+# Private key file for accessing the main user account
+KEY_FILE_PATH=~/.ssh/gog_draft
+
+
+# ---------------------------------------------------------------------------------------
+
+
+# Ensure STDIN stays free, so a body can stream through.
+#
+# Arguments are NUL separated and base64 encoded so the other side can unpack without a shell parsing.
+packed_args="$(basename "$0") $(printf '%s\0' "$@" | base64 -w0)"
+
+# Set `-F /dev/null` and `-o IdentitiesOnly=yes` to ignore any local SSH config that could interfere
+# Let OpenSSH expand the key path after rsync splits the command into arguments.
+export KEY_FILE_PATH
+ssh_command=(ssh -F /dev/null -o 'IdentityFile=${KEY_FILE_PATH}' -o IdentitiesOnly=yes -o BatchMode=yes)
+[[ -d "$(dirname "$0")/files" ]] && rsync -rt -e "${ssh_command[*]}" "$(dirname "$0")/files/" "$SSH_TARGET_HOST:./" >&2
+"${ssh_command[@]}" "$SSH_TARGET_HOST" "$packed_args"
+rsync -rt -e "${ssh_command[*]}" "$SSH_TARGET_HOST:./" "$(dirname "$0")/files/" >&2

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Contract: dispatch SSH requests only to the owner-side handlers listed below.
+set -euo pipefail
+
+BASE=$(dirname "$(readlink -f "$0")")
+request=${SSH_ORIGINAL_COMMAND:-}
+
+case "$request" in
+  'gmail-readonly '*)
+    handler="$BASE/gog-readonly-forced"
+    ;;
+  'gmail-draft '*)
+    handler="$BASE/gog-draft-forced"
+    ;;
+  'rsync --server '*)
+    sync_dir="$BASE/files-to-sync-with-the-agent"
+    mkdir -p -m 700 -- "$sync_dir"
+    exec /usr/bin/rrsync -munge "$sync_dir"
+    ;;
+  *)
+    echo 'SSH command is not allowed.' >&2
+    exit 2
+    ;;
+esac
+
+# The existing wrappers expect just the encoded arguments in SSH_ORIGINAL_COMMAND.
+export SSH_ORIGINAL_COMMAND="${request#* }"
+exec "$handler"

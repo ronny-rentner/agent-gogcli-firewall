@@ -35,14 +35,16 @@ if [[ "$draft_action" != create && "$draft_action" != update && "$draft_action" 
 fi
 shift
 
-# bwrap read-only-binds the whole filesystem; only data/keyring and two tmpfs
-# mounts (config/gmail-attachments, /tmp) are writable, so a prompt-injected
-# --out cannot escape them. The attachments tmpfs is discarded on exit, so
-# --inline downloads never persist on the host.
+sync_dir="$BASE/files-to-sync-with-the-agent"
+mkdir -p -m 700 -- "$sync_dir"
+
+# bwrap read-only-binds the whole filesystem. Only data/keyring is writable on
+# the host. Relative --attach and --body-file paths are read from the sync
+# directory. The /tmp tmpfs is discarded on exit.
 exec bwrap \
   --ro-bind / / \
   --bind "$BASE/data/keyring" "$BASE/data/keyring" \
-  --tmpfs "$BASE/config/gmail-attachments" \
+  --chdir "$sync_dir" \
   --tmpfs /tmp \
   --proc /proc \
   --dev /dev \

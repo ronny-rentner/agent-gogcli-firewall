@@ -36,6 +36,13 @@ Owner-side files (wrappers, `Makefile`, `gog.env.example`) and agent-side files
 in `README.md`; after changing a binary, rebuild with `make update` rather than copying
 a binary in.
 
+The `gogcli` build embeds `git describe`, so the build host needs the upstream release tag.
+Run these commands from the firewall checkout on each host, substituting the release tag for `v0.49.0`.
+
+1. Locally, run `git -C gogcli fetch origin tag v0.49.0`, then integrate and test the release.
+2. Publish `main` and the tag together with `git -C gogcli push --atomic fork main refs/tags/v0.49.0`.
+3. On the build host, run `git -C gogcli fetch fork tag v0.49.0 && make update`.
+
 ## Keeping this directory honest
 
 These files are the working copies. After any deploy, the copies here and the installed

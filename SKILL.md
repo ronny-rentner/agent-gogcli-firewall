@@ -71,10 +71,10 @@ link, resolve it to its full URL:
 
 ## Download an attachment
 
-Downloads are index based, and you decode the bytes yourself:
+The `files/` folder beside `gmail-readonly` is synced automatically. For downloads, give `--out` a filename relative to `files/`. For uploads, place the file in `files/` before running the upload command.
 
 ```bash
-./gmail-readonly attachment MESSAGE_ID ATTACHMENT_INDEX --inline | jq -r '.contentBase64' | base64 -d > '/path/to/invoice.pdf'
+./gmail-readonly attachment MESSAGE_ID ATTACHMENT_INDEX --out invoice.pdf
 ```
 
 Skip `smime.p7s` and signature or logo images. Real image attachments the mail is delivering are fine.
