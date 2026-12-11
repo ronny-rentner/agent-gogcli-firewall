@@ -93,6 +93,8 @@ blank lines pass through untouched.
 EOF
 ```
 
+To attach `files/invoice.pdf`, add `--attach invoice.pdf` to `./gmail-draft create`.
+
 ## Draft a reply to an existing email
 
 ```bash

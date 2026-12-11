@@ -17,6 +17,9 @@ KEY_FILE_PATH=~/.ssh/gog_draft
 # ---------------------------------------------------------------------------------------
 
 
+# Push files from this directory before the command and pull results back into it afterward.
+SYNC_DIR="$(dirname "$0")/files"
+
 # Ensure STDIN stays free, so a body can stream through.
 #
 # Arguments are NUL separated and base64 encoded so the other side can unpack without a shell parsing.
@@ -26,6 +29,6 @@ packed_args="$(basename "$0") $(printf '%s\0' "$@" | base64 -w0)"
 # Let OpenSSH expand the key path after rsync splits the command into arguments.
 export KEY_FILE_PATH
 ssh_command=(ssh -F /dev/null -o 'IdentityFile=${KEY_FILE_PATH}' -o IdentitiesOnly=yes -o BatchMode=yes)
-[[ -d "$(dirname "$0")/files" ]] && rsync -rt -e "${ssh_command[*]}" "$(dirname "$0")/files/" "$SSH_TARGET_HOST:./" >&2
+[[ -d "$SYNC_DIR" ]] && rsync -rt -e "${ssh_command[*]}" "$SYNC_DIR/" "$SSH_TARGET_HOST:./" >&2
 "${ssh_command[@]}" "$SSH_TARGET_HOST" "$packed_args"
-rsync -rt -e "${ssh_command[*]}" "$SSH_TARGET_HOST:./" "$(dirname "$0")/files/" >&2
+rsync -rt -e "${ssh_command[*]}" "$SSH_TARGET_HOST:./" "$SYNC_DIR/" >&2
